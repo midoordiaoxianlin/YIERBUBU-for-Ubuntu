@@ -5,10 +5,18 @@ use tauri::Manager;
 mod desktop;
 #[cfg(target_os = "macos")]
 mod dock_menu;
-#[cfg(any(windows, target_os = "macos"))]
+#[cfg(any(windows, target_os = "macos", target_os = "linux"))]
 mod pet_input;
 
 fn main() {
+    // GNOME Wayland 忽略普通窗口的 keep-above 请求；强制走 Xwayland，
+    // 让 GTK 的 set_keep_above 通过 EWMH _NET_WM_STATE_ABOVE 生效。
+    // 必须在 GTK 初始化（tauri::Builder::default）之前设置。
+    #[cfg(target_os = "linux")]
+    if std::env::var("GDK_BACKEND").is_err() {
+        std::env::set_var("GDK_BACKEND", "x11");
+    }
+
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             desktop::focus_existing(app);
@@ -85,6 +93,8 @@ fn main() {
             if matches!(event, tauri::RunEvent::Exit) {
                 #[cfg(target_os = "macos")]
                 pet_input::macos::stop();
+                #[cfg(target_os = "linux")]
+                pet_input::linux::stop();
                 desktop::flush_settings(app);
             }
         });

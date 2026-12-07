@@ -422,6 +422,8 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     window.show()?;
     #[cfg(target_os = "macos")]
     macos::sync(app.handle(), macos_input_paused);
+    #[cfg(target_os = "linux")]
+    crate::pet_input::linux::start(app.handle().clone());
     if let Ok(position) = window.outer_position() {
         remember_position(app.handle(), position);
     }

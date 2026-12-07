@@ -7,6 +7,8 @@ pub mod macos;
 mod windows;
 #[cfg(windows)]
 pub use self::windows::PetInput;
+#[cfg(target_os = "linux")]
+pub mod linux;
 
 #[derive(Clone, Serialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]

@@ -967,18 +967,23 @@ async function startBearScene(
     });
     void petWindow.listen<PetAction>('pet-input', ({ payload }) => {
       if (payload.kind === 'reset') nativeMouse = false;
-      if (!inputEnabled || document.hidden || exitStartedAt !== null) return;
+      // 全局输入的目地就是桌宠失焦/在其他窗口操作时仍响应；document.hidden
+      // 与该场景冲突（Xwayland 透明置顶窗口可能被误判为 hidden），故不再拦截。
+      if (!inputEnabled || exitStartedAt !== null) return;
       if (payload.kind !== 'reset') recordActivity();
       if (payload.kind === 'mouse') {
         nativeMouse = true;
         moveMouse(payload.dx, payload.dy);
       } else if (payload.kind === 'reset') {
         resetInput();
-      } else if (payload.kind === 'key' && !document.hasFocus()) {
-        // 桌宠聚焦时由页面处理键盘，避免同一事件重复触发。
+      } else if (payload.kind === 'key') {
+        // 全局键鼠事件。与页面 keydown 使用相同的 source，让 hold()/release()
+        // 内部的 inputs.has(source) 去重，避免同一物理键被触发两次。
+        // 不要用 document.hasFocus() 判断：Linux/Xwayland 下透明置顶窗口的
+        // hasFocus() 恒为 true，会导致全局按键被永久丢弃。
         const key = keyForCode(payload.code);
         if (!key) return;
-        const source = `background:${payload.code}`;
+        const source = `key:${payload.code}`;
         if (payload.down) hold(source, key, true);
         else release(source);
       }
