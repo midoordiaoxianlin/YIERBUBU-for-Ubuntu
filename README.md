@@ -7,7 +7,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-v0.1.0-f28ba6?style=flat-square" alt="Version v0.1.0" />
+    <img src="https://img.shields.io/badge/Version-v0.1.1-f28ba6?style=flat-square" alt="Version v0.1.1" />
     <img src="https://img.shields.io/badge/Tauri-v2%20%2B%20Rust-c98660?style=flat-square&logo=tauri&logoColor=fff" alt="Tauri v2 + Rust" />
     <img src="https://img.shields.io/badge/Frontend-TypeScript%20%2B%20Canvas%202D-583a2e?style=flat-square&logo=typescript&logoColor=fff" alt="TypeScript + Canvas 2D" />
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Linux%20(Debian%2FUbuntu)%20%7C%20Web%20%E9%A2%84%E8%A7%88-818cf8?style=flat-square" alt="Platform Windows & Linux & Web" />
@@ -207,7 +207,7 @@ src-tauri/target/release/bundle/nsis/YIERBUBU_<版本>_x64-setup.exe
 
 ## 🐧 Linux（Debian / Ubuntu）支持
 
-自 v0.1.0 起，项目已支持在 Linux（x86_64，基于 GTK3 + WebKitGTK 4.1）上构建运行。
+自 v0.1.0 起，项目已支持在 Linux（x86_64，基于 GTK3 + WebKitGTK 4.1）上构建运行；v0.1.1 补齐了全局键盘同步与 Wayland 置顶。
 
 ### 📸 Ubuntu 24.04 实机截图
 
@@ -241,7 +241,7 @@ src-tauri/target/release/bundle/nsis/YIERBUBU_<版本>_x64-setup.exe
 ### 直接安装 deb 包
 
 ```bash
-sudo apt install ./YIERBUBU_0.1.0_amd64.deb
+sudo apt install ./YIERBUBU_0.1.1_amd64.deb
 ```
 
 安装后在应用菜单搜索 **YIERBUBU** 启动；卸载：`sudo apt remove yierbubu`。配置持久化于 `~/.config/local.yierbubu.app/desktop.json`。
@@ -272,11 +272,13 @@ npm run tauri:build -- --bundles deb
 | 独立设置窗口、开机自启 | ✅ | ✅ |
 | 快捷菜单（右键弹出） | ✅ | ⚠️ 降级为打开设置窗口 |
 | 系统托盘图标 | ✅ | ❌ |
-| 全局键鼠同步 / 3D 按键投影 | ✅ | ❌ |
+| 全局键盘同步（后台窗口打字实时映射） | ✅ | ✅（evdev 读取 /dev/input） |
+| 全局鼠标同步 | ✅ | ⚠️ 仅窗口内（Wayland 受 libinput 独占限制） |
+| 3D 按键投影 | ✅ | ✅ |
 | 鼠标穿透 | ✅ | ❌ |
 
 > [!NOTE]
-> Linux 版透明窗口需要桌面合成器支持（GNOME / KDE 默认满足）。托盘与键鼠同步依赖平台 API（Win32 / CoreGraphics），Linux 分支已自动降级为通用实现，核心动画与交互不受影响。
+> Linux 版透明窗口需要桌面合成器支持（GNOME / KDE 默认满足）。全局键盘同步通过 evdev 直接读取 `/dev/input` 实现，需要当前用户加入 `input` 组（`sudo usermod -aG input $USER` 后重新登录）。**全局鼠标同步**在 Wayland 会话下受合成器（libinput 的 EVIOCGRAB）独占指针设备的限制，普通进程无法读取全局鼠标位移；如需完整全局鼠标映射，请登录 X11/Xorg 会话。托盘图标依赖平台 API，Linux 分支暂未实现。
 
 ---
 
